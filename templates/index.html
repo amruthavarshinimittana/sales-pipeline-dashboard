@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p class="section-title">Sales Pipeline Dashboard</p>
+<p class="section-sub">Track deals, revenue, and rep performance in real time.</p>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h2 style="margin:0;">Key metrics</h2>
+    <form method="GET" action="/">
+      <select name="rep" onchange="this.form.submit()" style="width:180px; padding:8px;">
+        <option value="all" {{ 'selected' if rep_filter == 'all' }}>All reps</option>
+        {% for rep in all_reps %}
+          <option value="{{ rep }}" {{ 'selected' if rep_filter == rep }}>{{ rep }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric"><div class="val">{{ metrics.total_deals }}</div><div class="lbl">Total deals</div></div>
+    <div class="metric"><div class="val">₹{{ "{:,.0f}".format(metrics.total_revenue) }}</div><div class="lbl">Total revenue</div></div>
+    <div class="metric"><div class="val">{{ metrics.win_rate }}%</div><div class="lbl">Win rate</div></div>
+    <div class="metric"><div class="val">₹{{ "{:,.0f}".format(metrics.avg_deal_value) }}</div><div class="lbl">Avg deal value</div></div>
+    <div class="metric"><div class="val">{{ metrics.avg_deal_duration }} days</div><div class="lbl">Avg close time</div></div>
+  </div>
+</div>
+
+{% if charts %}
+<div class="card">
+  <h2>Charts</h2>
+  <div class="chart-grid">
+    {% if charts.funnel %}<img src="/static/charts/stage_funnel.png" alt="Stage funnel" />{% endif %}
+    {% if charts.revenue_rep %}<img src="/static/charts/revenue_rep.png" alt="Revenue by rep" />{% endif %}
+    {% if charts.win_rate %}<img src="/static/charts/win_rate_rep.png" alt="Win rate by rep" />{% endif %}
+    {% if charts.distribution %}<img src="/static/charts/deal_distribution.png" alt="Deal distribution" />{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>All deals</h2>
+  {% if deals %}
+  <table>
+    <thead>
+      <tr><th>Deal</th><th>Stage</th><th>Value</th><th>Rep</th><th>Created</th><th>Closed</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for d in deals %}
+      <tr>
+        <td><strong>{{ d.name }}</strong></td>
+        <td>
+          <span class="stage-badge {{ 'stage-won' if d.stage|lower == 'won' else 'stage-lost' if d.stage|lower == 'lost' else 'stage-other' }}">
+            {{ d.stage }}
+          </span>
+        </td>
+        <td>₹{{ "{:,.0f}".format(d.value) }}</td>
+        <td>{{ d.rep_name }}</td>
+        <td>{{ d.date_created }}</td>
+        <td>{{ d.date_closed or "—" }}</td>
+        <td>
+          <form method="POST" action="/delete/{{ d.id }}" onsubmit="return confirm('Delete this deal?')">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#aaa;">No deals yet. Add a deal or upload a CSV to get started.</p>
+  {% endif %}
+</div>
+{% endblock %}

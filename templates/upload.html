@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p class="section-title">Upload deals via CSV</p>
+<p class="section-sub">Upload a CSV file with your sales deals.</p>
+
+<div class="card">
+  <div class="csv-hint">
+    CSV must have these columns: <code>deal_name</code>, <code>stage</code>, <code>value</code>, <code>rep_name</code>, <code>date_created</code><br><br>
+    Optional column: <code>date_closed</code><br><br>
+    Example:<br>
+    <code>deal_name,stage,value,rep_name,date_created,date_closed</code><br>
+    <code>Reliance Contract,Won,50000,Priya,2024-01-10,2024-02-15</code><br>
+    <code>TCS Deal,Proposal,80000,Rahul,2024-02-01,</code>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST" enctype="multipart/form-data">
+    <div style="margin-bottom:1rem;">
+      <label>Select CSV file</label>
+      <input type="file" name="csv_file" accept=".csv" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Upload deals →</button>
+  </form>
+</div>
+{% endblock %}
